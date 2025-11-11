@@ -1,0 +1,64 @@
+# Python
+
+**pycache**
+_.py[cod]
+_$py.class
+_.so
+.Python
+_.egg-info
+dist
+build
+
+# Virtual environments
+
+.venv
+venv
+env
+ENV
+
+# Django
+
+\*.log
+db.sqlite3
+db.sqlite3-journal
+/media
+/staticfiles
+
+# Environment
+
+.env
+.env.local
+
+# Git
+
+.git
+.gitignore
+
+# IDE
+
+.vscode
+.idea
+_.swp
+_.swo
+
+# Docker
+
+Dockerfile
+docker-compose.yml
+.dockerignore
+
+# Documentation
+
+\*.md
+!README.md
+
+# Testing
+
+.coverage
+htmlcov
+.pytest_cache
+
+# OS
+
+.DS_Store
+Thumbs.db

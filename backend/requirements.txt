@@ -1,0 +1,25 @@
+# Django and Django REST Framework
+Django>=4.2,<5.0
+djangorestframework>=3.14.0
+django-filter>=23.0
+djangorestframework-gis>=1.0
+
+# Database
+psycopg2-binary>=2.9.0  # PostgreSQL adapter
+
+# CORS
+django-cors-headers>=4.0.0
+
+# Image handling
+Pillow>=10.0.0
+
+# Environment variables (optional but recommended)
+python-decouple>=3.8
+
+# For production
+gunicorn>=21.0.0
+whitenoise>=6.5.0
+
+# Development tools (optional)
+# ipython>=8.0.0
+# django-debug-toolbar>=4.0.0

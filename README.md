@@ -1,117 +1,183 @@
-# AI Engineer Challenge: Property Rental/Relocation App
+# Property Rental Application
 
-## Overview
+A full-stack property rental application with Django REST API backend and Next.js TypeScript frontend.
 
-This challenge is designed to assess your abilities as an AI Engineer. You will build a property rental/relocation application using Django (backend) and Next.js (frontend). These technology choices are **hard requirements** as they represent our current tech stack.
+## Features
 
-## Objective
+- 🏠 Property listings with advanced filtering
+- 🔍 Search by location, price range, property type, amenities
+- 📍 Geolocation-based searches with radius
+- 📅 Availability calendar with booking dates
+- 💰 Dynamic pricing with seasonal rules
+- 🗺️ Interactive map view
+- 📱 Responsive design (desktop & mobile)
+- 🎨 Modern UI with Material-UI components
 
-Build a functional property rental/relocation application that allows users to search, filter, and view property listings with advanced features including calendar availability, geolocation, and dynamic pricing.
+## Quick Start
 
-## Technology Stack (Required)
+The fastest way to get started:
 
-- **Backend**: Django (Python)
-- **Frontend**: Next.js (React/TypeScript)
+```bash
+# Linux/Mac
+./quick-start.sh
 
-## Core Requirements
+# Windows
+quick-start.bat
+```
 
-### Search Page Features
+This will automatically start all services using Docker.
 
-Your search page must include the following features:
+**Access the application:**
 
-1. **Calendar Integration**
-   - Display property availability
-   - Allow date range selection for bookings
-   - Show blocked/unavailable dates
+- Frontend: http://localhost:3000
+- Backend API: http://localhost:8000/api/
+- Admin Panel: http://localhost:8000/admin/
 
-2. **Filtering System**
-   - Filter by property type (apartment, house, condo, etc.)
-   - Filter by price range
-   - Filter by number of bedrooms/bathrooms
-   - Filter by amenities
-   - Filter by location/area
-   - Any other relevant filters you deem necessary
+## Manual Setup (Docker)
 
-3. **Geolocation**
-   - Display properties on a map
-   - Filter/search by location
-   - Show distance from a point of interest
-   - Location-based search functionality
+### Prerequisites
 
-4. **Dynamic Pricing**
-   - Display pricing based on selected dates
-   - Show seasonal/date-based price variations
-   - Calculate total cost for selected date ranges
+- Docker Desktop installed and running
+- Node.js 18+ and npm
 
-5. **Property Listings**
-   - Display property cards with images
-   - Show key property information
-   - Link to detailed property pages
+### 1. Start Backend (Django API)
 
-## Sample Data
+```bash
+# Build and start PostgreSQL + Django API
+docker-compose up -d --build
 
-A SQLite database file (`sample-data.db`) is provided with approximately 100 mock properties. The database schema includes:
+# Wait for services to start, then run migrations
+docker-compose exec web python manage.py migrate
 
-- Property details (name, description, type, etc.)
-- Location information (address, coordinates, city, country)
-- Pricing information (base price, seasonal pricing)
-- Availability/booking data
-- Amenities and features
-- Images/media references
+# Create a superuser (optional, for admin access)
+docker-compose exec web python manage.py createsuperuser
 
-You are free to examine the database structure and use it as needed for your implementation.
+# Import sample data (optional)
+docker-compose exec web python manage.py import_sample_data
+```
 
-## Implementation Freedom
+Backend API available at: **http://localhost:8000/api/**
 
-While the technology stack is fixed, you have complete freedom to:
+### 2. Start Frontend (Next.js)
 
-- Choose your Django architecture patterns (MVC, REST API, GraphQL, etc.)
-- Select libraries and frameworks (Django REST Framework, Django Ninja, etc.)
-- Implement frontend patterns (components, state management, etc.)
-- Use any UI libraries or frameworks (Tailwind, Material-UI, shadcn/ui, etc.)
-- Design the database schema and models
-- Implement authentication if needed
-- Add any additional features you think would enhance the application
+```bash
+# Navigate to frontend directory
+cd frontend
 
-## Deliverables
+# Install dependencies
+npm install
 
-1. **Working Application**
-   - Functional Django backend with API endpoints
-   - Functional Next.js frontend with search and filtering
-   - All core features implemented
+# Create environment file
+cp .env.example .env.local
 
-2. **Code Quality**
-   - Clean, well-structured code
-   - Proper error handling
-   - Comments where necessary
-   - Follow best practices for both Django and Next.js
+# Start development server
+npm run dev
+```
 
-3. **Documentation**
-   - README.md with setup instructions
-   - API documentation (if applicable)
-   - Brief explanation of architectural decisions
+Frontend available at: **http://localhost:3000**
 
-## Getting Started
+---
 
-1. Set up your Django backend
-2. Set up your Next.js frontend
-3. Load the sample data from `sample-data.db`
-4. Implement the required features
-5. Test your implementation
+## Development Setup (Without Docker)
 
-## Evaluation Criteria
+### Backend
 
-Your solution will be evaluated on:
+```bash
+cd backend
 
-- **Functionality**: All core features working correctly
-- **Code Quality**: Clean, maintainable, well-structured code
-- **Architecture**: Thoughtful design decisions and patterns
-- **User Experience**: Intuitive and responsive interface
-- **Completeness**: Fully working application with all requirements met
+# Create virtual environment
+python -m venv venv
+source venv/bin/activate  # On Windows: venv\Scripts\activate
 
-## Questions?
+# Install dependencies
+pip install -r requirements.txt
 
-Feel free to make reasonable assumptions and document them. Focus on demonstrating your skills in building a complete, working application.
+# Set up PostgreSQL with PostGIS
+createdb property_rental_db
+psql property_rental_db -c "CREATE EXTENSION postgis;"
 
-Good luck!
+# Run migrations
+python manage.py migrate
 
+# Create superuser
+python manage.py createsuperuser
+
+# Import sample data (optional)
+python manage.py import_sample_data
+
+# Start server
+python manage.py runserver
+```
+
+### Frontend
+
+```bash
+cd frontend
+
+# Install dependencies
+npm install
+
+# Set up environment variables
+cp .env.example .env.local
+
+# Start development server
+npm run dev
+```
+
+### Working with Docker
+
+```bash
+# View logs
+docker-compose logs -f web  # Backend
+docker-compose logs -f db   # Database
+
+# Run Django commands
+docker-compose exec web python manage.py <command>
+
+# Examples:
+docker-compose exec web python manage.py makemigrations
+docker-compose exec web python manage.py migrate
+docker-compose exec web python manage.py shell
+
+# Restart services
+docker-compose restart web
+docker-compose down  # Stop all
+docker-compose up -d # Start all
+```
+
+## Key API Endpoints
+
+- `GET /api/properties/` - List properties (with filtering)
+- `GET /api/properties/{id}/` - Property details
+- `GET /api/properties/nearby/?lat={lat}&lng={lng}&radius={km}` - Find nearby
+- `GET /api/properties/{id}/availability_calendar/` - Availability
+- `POST /api/properties/{id}/calculate_total/` - Calculate price
+
+Browse the full API at: http://localhost:8000/api/
+
+## Admin Panel
+
+Create a superuser to access the admin panel at http://localhost:8000/admin/:
+
+```bash
+docker-compose exec web python manage.py createsuperuser
+```
+
+## Project Structure
+
+```
+ai-challenge-prompt/
+├── backend/              # Django REST API
+│   ├── config/          # Django settings
+│   ├── properties/      # Main app
+│   └── requirements.txt
+├── frontend/            # Next.js app
+│   ├── src/
+│   │   ├── app/        # Pages
+│   │   ├── components/ # React components
+│   │   └── services/   # API client
+│   └── package.json
+├── docs/                # Documentation
+├── scripts/             # Utility scripts
+└── docker-compose.yml
+```

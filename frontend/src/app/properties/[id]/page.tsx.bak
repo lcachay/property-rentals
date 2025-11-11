@@ -1,0 +1,211 @@
+import { propertyAPI } from "@/services/api";
+import Image from "next/image";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+
+interface PropertyPageProps {
+  params: {
+    id: string;
+  };
+}
+
+export default async function PropertyPage({ params }: PropertyPageProps) {
+  let property = null;
+
+  try {
+    property = await propertyAPI.getProperty(parseInt(params.id));
+  } catch (e) {
+    console.error("Error fetching property:", e);
+    notFound();
+  }
+
+  if (!property) {
+    notFound();
+  }
+
+  return (
+    <div className='min-h-screen bg-gray-50'>
+      <header className='bg-white shadow-sm'>
+        <div className='max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6'>
+          <div className='flex justify-between items-center'>
+            <Link href='/' className='text-2xl font-bold text-gray-900 hover:text-gray-700'>
+              ← Back to Properties
+            </Link>
+          </div>
+        </div>
+      </header>
+
+      <main className='max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8'>
+        <div className='mb-6'>
+          <h1 className='text-4xl font-bold text-gray-900 mb-2'>{property.name}</h1>
+          <p className='text-lg text-gray-600'>
+            {property.address}, {property.city}, {property.country}
+          </p>
+        </div>
+
+        <div className='mb-8'>
+          {property.images && property.images.length > 0 ? (
+            <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
+              {property.images.slice(0, 4).map((image, index) => (
+                <div
+                  key={image.id}
+                  className={`relative ${
+                    index === 0 ? "md:col-span-2 h-96" : "h-64"
+                  } bg-gray-200 rounded-lg overflow-hidden`}
+                >
+                  <Image
+                    src={image.image_url}
+                    alt={property.name}
+                    fill
+                    className='object-cover'
+                    sizes='(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw'
+                  />
+                  {image.is_primary && (
+                    <div className='absolute top-2 left-2 bg-blue-500 text-white text-xs px-2 py-1 rounded'>
+                      Primary
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className='h-96 bg-gray-200 rounded-lg flex items-center justify-center'>
+              <p className='text-gray-400'>No images available</p>
+            </div>
+          )}
+        </div>
+
+        <div className='grid grid-cols-1 lg:grid-cols-3 gap-8'>
+          <div className='lg:col-span-2'>
+            <div className='bg-white rounded-lg shadow p-6 mb-6'>
+              <h2 className='text-2xl font-semibold text-gray-900 mb-4'>Property Details</h2>
+              <div className='grid grid-cols-2 md:grid-cols-3 gap-4 mb-6'>
+                <div className='text-center p-4 bg-gray-50 rounded'>
+                  <p className='text-2xl font-bold text-gray-900'>{property.bedrooms}</p>
+                  <p className='text-sm text-gray-600'>Bedrooms</p>
+                </div>
+                <div className='text-center p-4 bg-gray-50 rounded'>
+                  <p className='text-2xl font-bold text-gray-900'>{property.bathrooms}</p>
+                  <p className='text-sm text-gray-600'>Bathrooms</p>
+                </div>
+                <div className='text-center p-4 bg-gray-50 rounded'>
+                  <p className='text-2xl font-bold text-gray-900'>{property.max_guests}</p>
+                  <p className='text-sm text-gray-600'>Guests</p>
+                </div>
+              </div>
+              <div className='prose max-w-none'>
+                <h3 className='text-lg font-semibold text-gray-900 mb-2'>Description</h3>
+                <p className='text-gray-700 whitespace-pre-line'>{property.description}</p>
+              </div>
+            </div>
+
+            {property.amenities && property.amenities.length > 0 && (
+              <div className='bg-white rounded-lg shadow p-6 mb-6'>
+                <h2 className='text-2xl font-semibold text-gray-900 mb-4'>Amenities</h2>
+                <div className='grid grid-cols-2 md:grid-cols-3 gap-4'>
+                  {property.amenities.map((amenity) => (
+                    <div key={amenity.id} className='flex items-center gap-2'>
+                      <span className='text-green-600'>✓</span>
+                      <span className='text-gray-700'>{amenity.amenity}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className='bg-white rounded-lg shadow p-6 mb-6'>
+              <h2 className='text-2xl font-semibold text-gray-900 mb-4'>Location</h2>
+              <div className='space-y-2 text-gray-700'>
+                <p>��� {property.address}</p>
+                <p>
+                  ���️ {property.city}, {property.country}
+                </p>
+                {property.latitude && property.longitude && (
+                  <p className='text-sm text-gray-500'>
+                    Coordinates: {property.latitude.toFixed(4)}, {property.longitude.toFixed(4)}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {property.pricing_rules && property.pricing_rules.length > 0 && (
+              <div className='bg-white rounded-lg shadow p-6 mb-6'>
+                <h2 className='text-2xl font-semibold text-gray-900 mb-4'>Seasonal Pricing</h2>
+                <div className='space-y-3'>
+                  {property.pricing_rules.map((rule) => (
+                    <div key={rule.id} className='flex justify-between items-center p-3 bg-gray-50 rounded'>
+                      <div>
+                        <p className='font-medium text-gray-900'>
+                          {new Date(rule.start_date).toLocaleDateString()} -{" "}
+                          {new Date(rule.end_date).toLocaleDateString()}
+                        </p>
+                      </div>
+                      <div className='text-right'>
+                        <p className='text-lg font-bold text-gray-900'>{parseFloat(rule.price_multiplier)}x</p>
+                        <p className='text-xs text-gray-600'>multiplier</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {property.unavailable_dates && property.unavailable_dates.length > 0 && (
+              <div className='bg-white rounded-lg shadow p-6'>
+                <h2 className='text-2xl font-semibold text-gray-900 mb-4'>Booked Dates</h2>
+                <div className='space-y-2'>
+                  {property.unavailable_dates.slice(0, 5).map((booking, index) => (
+                    <div key={index} className='flex items-center gap-2 text-gray-700 p-2 bg-red-50 rounded'>
+                      <span className='text-red-600'>���</span>
+                      <span>
+                        {new Date(booking.check_in).toLocaleDateString()} -{" "}
+                        {new Date(booking.check_out).toLocaleDateString()}
+                      </span>
+                    </div>
+                  ))}
+                  {property.unavailable_dates.length > 5 && (
+                    <p className='text-sm text-gray-500 text-center'>
+                      +{property.unavailable_dates.length - 5} more booked dates
+                    </p>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div className='lg:col-span-1'>
+            <div className='bg-white rounded-lg shadow p-6 sticky top-4'>
+              <div className='mb-6'>
+                <div className='flex items-baseline gap-2 mb-2'>
+                  <span className='text-3xl font-bold text-gray-900'>
+                    {property.currency} {parseFloat(property.base_price_per_night).toFixed(0)}
+                  </span>
+                  <span className='text-gray-600'>/ night</span>
+                </div>
+              </div>
+              <div className='space-y-4 mb-6'>
+                <div>
+                  <p className='text-sm text-gray-600'>Property Type</p>
+                  <p className='text-gray-900 capitalize'>{property.property_type}</p>
+                </div>
+                <div>
+                  <p className='text-sm text-gray-600'>Total Images</p>
+                  <p className='text-gray-900'>{property.images?.length || 0}</p>
+                </div>
+              </div>
+              <div className='border-t border-gray-200 pt-4'>
+                <p className='text-sm text-gray-600 mb-2'>Property ID</p>
+                <p className='text-gray-900 font-mono'>#{property.id}</p>
+              </div>
+              <div className='mt-6'>
+                <p className='text-xs text-gray-500 text-center'>
+                  Created: {new Date(property.created_at).toLocaleDateString()}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}
